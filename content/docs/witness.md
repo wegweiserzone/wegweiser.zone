@@ -3,7 +3,7 @@ title = "A witness"
 description = "The third vote for two servers: a small program that keeps the cluster's log, answers nothing, and hands leadership to a server whenever it wins an election."
 weight = 102
 group = "Running it"
-version = "0.9.0"
+version = "0.10.1"
 +++
 
 Two DNS servers make no honest [cluster](/docs/cluster/). A majority of two is two, so
@@ -75,6 +75,8 @@ $ podman run -d --name wegwitness -p 8054:8054 \
     -v ./config.yaml:/etc/wegwitness/config.yaml:ro -v wegwitness:/var/lib/wegwitness \
     ghcr.io/wegweiserzone/wegwitness serve --join 192.0.2.1:8054
 ```
+
+With Docker it is the same command, `docker run` in place of `podman run`.
 
 ## Configuration
 

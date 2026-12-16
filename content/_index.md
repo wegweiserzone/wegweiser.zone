@@ -56,5 +56,6 @@ $ podman run --rm --cap-add=NET_BIND_SERVICE -p 53:53/udp -p 53:53/tcp -p 8053:8
 ```
 
 `--cap-add=NET_BIND_SERVICE` is what binding port 53 needs; the server never wants root.
+With Docker it is the same command, `docker run` in place of `podman run`.
 
 ## The documentation

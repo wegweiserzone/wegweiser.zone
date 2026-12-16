@@ -220,6 +220,19 @@ podman run -d --name wegweiser \
   wegweiser:latest
 ```
 
+Docker takes every `podman` command on this page with `docker` in its place.
+`make image` builds with podman. Docker builds the same image with
+
+```sh
+docker build -f packaging/Containerfile --build-arg VERSION=$(git describe --tags) \
+  -t wegweiser:latest .
+```
+
+which needs BuildKit, the builder behind `docker buildx`. Ubuntu's `docker.io`
+package leaves it out, and the build stops at `$BUILDPLATFORM` until
+`docker-buildx` is installed. Without a build at all, run the published image,
+`ghcr.io/wegweiserzone/wegweiser:latest`, in place of `wegweiser:latest`.
+
 The image is `scratch` with one static binary in it: no shell, no package
 manager, no libc. It runs as uid 65532 and is about 21 MB.
 
@@ -271,9 +284,10 @@ container reporting healthy while answering REFUSED for its own zones is worse
 than one that reports nothing.
 
 Build the image with `--format docker`, which `make image` does: the OCI image
-format has no field for a health check, and podman drops it with a warning. The
-published image is pushed in that format for the same reason, so `podman run`
-gives a container with a health state and not only `docker run` does.
+format has no field for a health check, and podman drops it with a warning.
+`docker build` writes that format anyway. The published image is pushed in it
+for the same reason, so `podman run` gives a container with a health state, as
+`docker run` does.
 
 ### Configuration in a container
 
