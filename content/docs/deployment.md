@@ -250,9 +250,9 @@ decision to make on purpose.
 From the host, that port is reached over HTTPS. A connection through a published
 port does not arrive over the container's loopback, so the server answers plain
 HTTP from the host with a redirect, as it would for another machine. The address
-the first start prints, `http://[::1]:8053`, is the container's own and of no use
-outside it. Use `https://127.0.0.1:8053` instead, and take the certificate's
-fingerprint from the same log:
+the first start prints, `http://127.0.0.1:8053`, is the container's own loopback,
+and from the host it only reaches that redirect. Use `https://127.0.0.1:8053`
+instead, and take the certificate's fingerprint from the same log:
 
 ```sh
 podman logs wegweiser 2>&1 | grep -E 'fingerprint|WEG_TOKEN'
