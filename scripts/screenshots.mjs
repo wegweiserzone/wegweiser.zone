@@ -136,6 +136,11 @@ const scenes = {
     await page.getByText("Current").first().waitFor();
     await page.waitForTimeout(500);
   },
+  async certificate(page) {
+    await page.goto(`${base}/certificate`);
+    await page.getByText("Fingerprint", { exact: true }).waitFor();
+    await page.waitForTimeout(500);
+  },
 };
 
 async function webp(page, png) {
