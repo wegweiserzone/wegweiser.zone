@@ -21,7 +21,9 @@ they came out.
 ## Reaching it
 
 Everything is under `/api/v1`, on the address `api.listen` names, which is loopback until you
-change it.
+change it. On loopback it answers plain HTTP, as below. Another machine reaches it over
+HTTPS and is redirected there from plain HTTP, and [HTTPS and
+certificates](/docs/certificates/) says how a client comes to trust its certificate.
 
 ```console
 $ curl -H "Authorization: Bearer $WEG_TOKEN" http://127.0.0.1:8053/api/v1/zones
@@ -29,7 +31,7 @@ $ curl -H "Authorization: Bearer $WEG_TOKEN" http://127.0.0.1:8053/api/v1/zones
 
 The scope a request needs comes from its method. `GET` needs `read`, anything that changes
 something needs `write`. Tokens, TSIG keys, identity providers, the secondary's configuration,
-starting a cluster and taking a member out of one are the exception and need `admin`
+starting a cluster, taking a member out of one and the certificate are the exception and need `admin`
 whatever the method: a `write` token able to mint an `admin` token would not be a `write` token, and a key
 that may transfer may take every zone. Scopes are ordered, so `admin` satisfies a requirement
 for `read`.
@@ -38,7 +40,8 @@ A few endpoints need no credential. `GET /healthz`, because a load balancer has 
 put one, and the ways in, because a credential is what they hand over: `POST /auth/session`
 for a token, `POST /auth/ldap/{id}` for a directory, the `/auth/oidc/` routes a browser is
 sent through for an OpenID Connect provider, and `GET /auth/providers`, which tells the
-sign-in page which providers there are.
+sign-in page which providers there are. `GET /healthz` is also the one route served over
+plain HTTP from anywhere, for the same load balancer.
 
 ```json
 {"records":6,"status":"serving","version":"v0.5.0","zones":2}
@@ -504,7 +507,7 @@ status code.
 
 ## Everything there is
 
-Fifty-three operations. The spec is the authority; this is the map.
+Sixty operations. The spec is the authority; this is the map.
 
 **Zones**
 
@@ -547,6 +550,16 @@ Fifty-three operations. The spec is the authority; this is the map.
 | `POST /identity-providers/check` | Try what a sign-in needs, for a saved provider or a draft, and look somebody up in a directory. `admin` |
 | `POST /identity-providers/{id}/try-sign-in` | The address of a sign-in that opens no session, whose outcome the check above reads back. `admin` |
 | `POST /identity-providers/{id}/end-sessions` | End every session one person holds through the provider. `admin` |
+
+**Certificate**
+
+Each describes the member asked, and none is forwarded to the leader.
+
+| | |
+| --- | --- |
+| `GET PUT DELETE /certificate` | The certificate in force, a waiting request and how the last ACME order went; an uploaded chain and key in its place; back to the self-signed one. `admin` |
+| `POST PUT DELETE /certificate/request` | A signing request the server writes, the chain signed for it, or forgetting it. `admin` |
+| `PUT /certificate/acme` | Order the certificate through ACME, now and at every renewal. `admin` |
 
 **Cluster**
 

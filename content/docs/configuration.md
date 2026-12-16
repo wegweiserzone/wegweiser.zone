@@ -58,7 +58,10 @@ would otherwise hold every slot. `0` takes the built-in 8. A transfer arriving w
 all in use is told to come back, which a secondary does on its own timer.
 
 **`api.listen`** — where the API and the web interface are. Loopback by default; see
-[access](/docs/access/) for why, and what to do instead.
+[access](/docs/access/) for why, and what to do instead. The port speaks HTTPS, and plain
+HTTP only to the machine itself. The certificate is not in this file: it is managed through
+the API, as [HTTPS and certificates](/docs/certificates/) describes, so that whoever may
+manage the server can manage it without a shell on the machine.
 
 **`api.ui`** — whether to serve the browser half at all. It is inside the binary either way,
 so switching it off saves no memory worth counting; what it does is remove the routes.

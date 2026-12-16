@@ -3,7 +3,7 @@ title = "Signing in through a provider"
 description = "People sign in with the account they already have, through an OpenID Connect provider or an LDAP directory, and their groups decide what they may do. Tokens stay, for programs."
 weight = 91
 group = "Running it"
-version = "0.8.0"
+version = "0.10.1"
 +++
 
 A token suits a program. A person already has an account somewhere, in Authentik, Keycloak or
@@ -19,7 +19,10 @@ the way in when every provider is gone.
 
 Register Wegweiser with the provider as a confidential client using the authorization code
 flow. Give it a redirect URI for every address the server is reached at, each ending in
-`/api/v1/auth/oidc/callback`. Then tell Wegweiser what the provider made of it:
+`/api/v1/auth/oidc/callback`. Register them with `https://`, since a browser on another
+machine reaches the server over [HTTPS](/docs/certificates/). When a sign-in arrives over
+HTTPS, the server takes the `https://` URI registered for the address the browser used, so
+the code comes back encrypted. Then tell Wegweiser what the provider made of it:
 
 ```console
 $ weg idp add oidc Authentik --issuer https://auth.example.com/application/o/weg/ \

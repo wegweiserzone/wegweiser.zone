@@ -3,7 +3,7 @@ title = "Access"
 description = "Tokens, what each scope may do, and how a browser signs in without a script ever reaching the credential. Everything that reaches this server comes through the same door."
 weight = 90
 group = "Running it"
-version = "0.8.0"
+version = "0.10.1"
 +++
 
 There is one API. The web interface and `weg` are both clients of it, and so is anything you
@@ -88,10 +88,15 @@ send without the browser asking first, and nothing here answers that question.
 The API listens on loopback by default, and that default is a decision rather than an
 oversight: a token on this API can change every zone this server answers for.
 
-Putting it on a network is a deliberate act, with TLS in front of it. `--api-listen` or
-`WEG_API_LISTEN` moves it; a reverse proxy terminating TLS is the ordinary arrangement.
+Putting it on a network is a deliberate act. `--api-listen` or `WEG_API_LISTEN` moves it, and
+the server then speaks HTTPS to everyone else under a certificate of its own, redirecting
+plain HTTP from other machines. [HTTPS and certificates](/docs/certificates/) has how a
+client comes to trust that certificate and how to replace it. A reverse proxy in front is
+optional. One on the same host may go on speaking plain HTTP to the loopback address;
+one on another machine has to speak HTTPS to it.
+
 The container image listens on every address inside the container, because loopback there is
-reachable by nothing — what keeps it private is the port you publish.
+reachable by nothing. What keeps it private is the port you publish.
 
 If you do not want the browser half at all:
 

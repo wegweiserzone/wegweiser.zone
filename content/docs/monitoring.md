@@ -3,7 +3,7 @@ title = "Monitoring"
 description = "Whether it is fit to answer, what it has been answering, and the handful of numbers worth an alert."
 weight = 120
 group = "Running it"
-version = "0.8.0"
+version = "0.10.1"
 +++
 
 ## Is it alive
@@ -67,7 +67,9 @@ leaving things out. This is a live view, and it is never allowed to slow a query
 
 `/metrics` in the Prometheus text format, authenticated like everything else. What a server
 is asked, how often and by how many zones is operational detail, and a scraper can carry a
-bearer token.
+bearer token. A scraper on the same machine may ask `http://127.0.0.1`; one on another machine
+speaks HTTPS. Against the self-signed certificate it has to be told what to trust, and
+against one from a CA it does not ([HTTPS and certificates](/docs/certificates/)).
 
 ```
 weg_dns_queries_total{type,rcode,transport}
@@ -86,11 +88,12 @@ weg_snapshot_zones
 weg_snapshot_records
 weg_snapshot_published_timestamp_seconds
 weg_cluster_behind
+weg_api_certificate_expiry_timestamp_seconds
 weg_process_start_timestamp_seconds
 weg_build_info
 ```
 
-### The six worth an alert
+### The seven worth an alert
 
 **`weg_snapshot_published_timestamp_seconds` stops moving** while writes are happening. The
 snapshot is what queries are answered from; if it stops being rebuilt, the server is
@@ -117,6 +120,12 @@ stands](/docs/secondaries/#where-each-secondary-stands) has what the states mean
 **`weg_cluster_behind` is 1.** The member has left its cluster and is answering from data that
 no longer changes. It does not come back by itself; [a cluster](/docs/cluster/) says how to
 repair it. Each member reports on itself, so scrape every member.
+
+**`weg_api_certificate_expiry_timestamp_seconds` is less than two weeks away.** The
+certificate the API answers under runs out then, whatever its source. An ACME certificate is
+renewed with a third of its lifetime left, so one this close has failed to renew for a
+while. An uploaded one is renewed by nobody but you. [HTTPS and
+certificates](/docs/certificates/) has the ways to replace it.
 
 `weg_dns_responses_truncated_total` is worth a graph rather than an alert: some truncation is
 normal over UDP, a lot of it means clients are being pushed to TCP more than they should be.

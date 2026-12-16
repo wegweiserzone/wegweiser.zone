@@ -259,6 +259,28 @@ does to the majority, in numbers. A server that has left its cluster, or a clust
 voter to spare, says so on every page, in the rail where the version otherwise is.
 [A cluster](/docs/cluster/) is the operator's side.
 
+## Certificate
+
+The certificate the server answers under, and the ways to replace it. Everything on the page
+needs `admin`, and a session without it is told so in place of the certificate.
+
+{{< screenshot "certificate" "The certificate screen: its sections listed on the left, and beside them the certificate in force, with the fingerprint of its key, where it came from, the names it is valid for, its issuer and how long it is valid, above the form for uploading a chain and its key." >}}
+
+**In force** comes first, with the fingerprint at the top, because that is what a browser's
+warning or `weg` asks you to compare. Below it are where the certificate came from, the
+names, the issuer and the validity. In a cluster the page names the member it describes:
+each member has a certificate of its own, and a change made here reaches only that one.
+
+**Replace** takes a chain and its key pasted in, or writes a signing request for the names
+given and downloads it. A request waits for its signed chain, which is pasted into the same
+row to complete it, or cancelled. **ACME** orders the certificate from Let's Encrypt, its
+staging directory or another directory by URL, with an external account binding where the
+CA wants one, and says so when the last order failed. **Back to its own** serves the
+self-signed certificate again, after a dialog that says what is lost.
+
+A replacement is served from the next connection on, without a restart. [HTTPS and
+certificates](/docs/certificates/) has what each source needs.
+
 ## Settings
 
 Four settings, server-wide, a row each: what the setting is and why on the left, its control
@@ -295,7 +317,7 @@ Without it:
 
 | | |
 | --- | --- |
-| `g` then `o` `z` `s` `a` `h` `2` `c` `t` `k` `,` | Overview, Zones, Query stream, Ask, History, Secondaries, Cluster, Tokens, Keys, Settings |
+| `g` then `o` `z` `s` `a` `h` `2` `c` `t` `k` `p` `e` `,` | Overview, Zones, Query stream, Ask, History, Secondaries, Cluster, Tokens, Keys, Providers, Certificate, Settings |
 | `/` | Focus whatever the current screen filters by |
 | `↑` `↓` `↵` `Esc` | Move, open, close, in the palette and in tables |
 

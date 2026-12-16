@@ -220,7 +220,8 @@ lines are from that run, with the addresses of its two clients changed to this n
 
 **Separate machines.** Nothing changes except the address. Point `stub-addr`
 at the host running Wegweiser and set `dns.listen` to an address it can be
-reached on. Keep the API on loopback or behind a proxy either way.
+reached on. Keep the API on loopback either way, or give it a certificate as [HTTPS and
+certificates](/docs/certificates/) describes.
 
 **A resolver you already run.** Pi-hole, AdGuard Home and Technitium all have
 a conditional-forwarding field that does the same job. Give it the zone name

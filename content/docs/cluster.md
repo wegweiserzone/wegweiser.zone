@@ -3,7 +3,7 @@ title = "A cluster"
 description = "A few servers holding the same zones, kept in step through one log. How many to run, how one starts and the others join, what happens when one goes away, and how a member leaves."
 weight = 101
 group = "Running it"
-version = "0.9.0"
+version = "0.10.1"
 +++
 
 A cluster is a few Wegweiser servers that hold the same zones and keep them in step through
@@ -46,8 +46,9 @@ Signing in itself is not replicated. The session is a cookie sealed under that s
 rather than a record on any server, so opening one needs no agreement and works while the
 cluster has lost its majority. Ending one early is a write, and needs the majority back.
 
-Two things stay on the server they belong to: when a token was last used, and how far the
-server has got through the log.
+A few things stay on the server they belong to: when a token was last used, how far the
+server has got through the log, and the [certificate](/docs/certificates/#in-a-cluster) its API
+answers under, with its key, because each member answers under its own name.
 
 ## Configuration
 
@@ -290,6 +291,9 @@ between can hand the lead to a member that has already been upgraded. If an olde
 stops over an entry, `weg cluster status` names it; upgrade it, and repair it as
 [above](#a-member-that-cannot-apply-a-change).
 
+A member still on a release from before the API spoke HTTPS answers only plain HTTP. While
+the upgrade passes over it, give `weg` its address with `http://`; once it is upgraded, the
+address without a scheme reaches it over HTTPS.
 A [witness](/docs/witness/) reads none of the log, so its version does not matter to the
 others. It is still a voter: upgrade it like one, not while another voter is down.
 

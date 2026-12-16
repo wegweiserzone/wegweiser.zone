@@ -234,8 +234,25 @@ is reachable by nothing. What keeps it private is the published port:
 can change every zone this server answers for, so exposing it to a network is a
 decision to make on purpose.
 
+From the host, that port is reached over HTTPS. A connection through a published
+port does not arrive over the container's loopback, so the server answers plain
+HTTP from the host with a redirect, as it would for another machine. The address
+the first start prints, `http://[::1]:8053`, is the container's own and of no use
+outside it. Use `https://127.0.0.1:8053` instead, and take the certificate's
+fingerprint from the same log:
+
+```sh
+podman logs wegweiser 2>&1 | grep -E 'fingerprint|WEG_TOKEN'
+export WEG_SERVER=https://127.0.0.1:8053 WEG_FINGERPRINT=sha256:… WEG_TOKEN=weg_…
+```
+
+Given without a scheme, `127.0.0.1:8053` is a loopback address and `weg` would
+try plain HTTP. [HTTPS and certificates](/docs/certificates/) says what the
+fingerprint is for.
+
 The web interface is served from the same port, at the root: with the mapping
-above it is `http://127.0.0.1:8053/`. It is part of the binary rather than a
+above it is `https://127.0.0.1:8053/`, and the browser warns about the
+self-signed certificate until it has a real one. It is part of the binary rather than a
 separate artefact. A deployment that wants an API and
 nothing that renders in a browser sets `api.ui: false`, or passes
 `--ui=false`, and everything outside `/api/v1` then answers with a document

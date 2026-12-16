@@ -47,7 +47,10 @@ The web interface at http://127.0.0.1:8053 signs in with it too.
 That token is the administrator credential. It is shown once because what the database
 holds is a hash of it, so there is nothing to show a second time. Put it somewhere a
 password manager would go, and run the `export` line in the shell you work in. On an API
-address other than the default, the line sets `WEG_SERVER` as well.
+address other than the default, the line sets `WEG_SERVER` as well. Where other machines
+can reach that address it starts with `https://`, because the server speaks HTTPS to them
+under a certificate it made for itself. [HTTPS and certificates](/docs/certificates/) says
+how a client comes to trust it.
 
 Then open <http://127.0.0.1:8053> and paste the same token into the sign-in field, or keep
 working on the command line. Both reach the same server through the same API; nothing is
