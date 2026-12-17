@@ -60,6 +60,9 @@ summaryLength = 30
   [[params.releases]]
     version = "0.10.2"
     date = "2026-12-16"
+  [[params.releases]]
+    version = "0.11.0"
+    date = "2026-12-17"
 
 # SITE_COMMIT comes from the deploy. Hugo's defaults are repeated because
 # this replaces the list rather than extending it.
