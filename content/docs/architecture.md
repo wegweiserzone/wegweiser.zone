@@ -289,9 +289,11 @@ side by side could each claim the next serial of a reverse zone they both reach,
 second would then fail on every member at once. At the rate people edit zones, writes that
 are strictly sequential cost nothing worth designing around.
 
-Optimistic concurrency is exposed to clients through `ExpectedSerial`. If it is set and does
-not match, the commit fails with `ErrSerialMismatch` and the GUI can show "someone else
-changed this zone" instead of silently clobbering.
+Optimistic concurrency reaches clients as `If-Match`
+([D57](https://github.com/wegweiserzone/wegweiser/blob/main/docs/decisions/d57-a-write-can-name-the-zone-version-it-expects.md)).
+The serial it names becomes `ExpectedSerial`, checked inside the same transaction that reads
+the zone. If the zone has moved on, the write fails with `ErrSerialMismatch`, the API answers
+412, and the web interface says the zone has changed instead of writing over it.
 
 ### 3.3 Apply, inside one transaction
 

@@ -490,7 +490,8 @@ RFC 7807, as `application/problem+json`:
 ```
 
 `type` is a relative path, one of `/problems/invalid-request`, `not-found`, `conflict`,
-`unauthorized`, `forbidden`, `too-many-requests`, `unavailable`, `internal`. Match on that
+`precondition-failed`, `unauthorized`, `forbidden`, `too-many-requests`, `unavailable`,
+`internal`. Match on that
 rather than on `title`.
 
 One `type` covers two statuses, so the status still carries information. 400 means the request
@@ -617,16 +618,49 @@ Three things to hold on to, none of which a generated client will tell you:
 2. Read `generated`, `removed`, `conflicts` and `missingZones` on every successful write.
 3. A 201 is not proof that the reverse half went the way you expected.
 
-## What is not here yet
+## Not writing over a change made in between
 
-The applier supports optimistic concurrency: a write can name the serial it expects and be
-refused if the zone has moved on. That is not reachable through the API. There is no
-`If-Match` header and no `expectedSerial` field in the spec, so two clients writing to one
-zone cannot detect that they have raced, and the second write wins silently.
+A zone's version is its serial, and its `ETag` is that serial in double quotes. Reading a
+zone, its records or one record answers with it:
 
-For one operator with two terminals this is theoretical. For anything reconciling a zone from
-a file on a timer it is not, and it is the thing to know before you build that. It is written
-down here as a gap rather than described as a feature.
+```console
+$ curl -si -H "Authorization: Bearer $WEG_TOKEN" \
+    http://127.0.0.1:8053/api/v1/zones/01M1EPDVX83PDK1T40C1GPF0YH/records | grep -i '^etag'
+Etag: "14"
+```
+
+Send it back as `If-Match` on a write, and the write is made only if the zone is still at
+that version. If somebody changed it in between, nothing is written and the answer is 412:
+
+```json
+{
+  "type": "/problems/precondition-failed",
+  "title": "The zone has changed",
+  "status": 412,
+  "detail": "the zone example.com. was at serial 14 when this change was prepared and is now at 15; reload it and try again"
+}
+```
+
+Read the zone again and decide afresh. Every write to a zone that exists takes the header:
+records and RRsets, the zone's settings, reconciling, rolling back and deleting it. Only the
+zone the request names is checked, not a reverse zone the write reaches on the side, because
+that is a version the client never read.
+
+A write answers with the `ETag` it left the zone at, so a client can go on without reading
+again. One that changed nothing answers with the tag it was sent, or with none if it was sent
+none.
+
+- `*` asks only that the zone exists.
+- A weak tag, `W/"14"`, counts as `"14"`. A proxy that compresses an answer marks its tag
+  weak on the way.
+- A tag this server never gives, such as `"draft"`, cannot match, so it is a 412 at once.
+- A list with more than one tag that could match is a 400. Send the one you were given.
+- Without the header a write is made whatever the version. `weg` sends none, because its
+  commands make the change they were given and read nothing first.
+
+For one operator with two terminals this rarely matters. For anything that reconciles a zone
+from a file on a timer it does: without `If-Match`, two writers to one zone cannot tell that
+they raced, and the second one wins.
 
 ## What every write leaves behind
 

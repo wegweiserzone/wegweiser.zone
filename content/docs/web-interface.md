@@ -96,7 +96,7 @@ Eighteen types have their own fields this way: `A`, `AAAA`, `CNAME`, `DNAME`, `N
 `MX`, `SRV`, `TXT`, `SPF`, `CAA`, `SSHFP`, `TLSA`, `URI`, `HINFO`, `RP`, `SVCB` and `HTTPS`.
 `TXT` and `URI` add the quoting for you, so you write what you mean.
 
-Three things about it are worth knowing:
+Four things about it are worth knowing:
 
 **Becomes** shows the record as it will be stored, updating as you type. Nobody has to know
 that an `SRV` is four numbers and a name in that order to write one correctly, and anybody
@@ -116,6 +116,12 @@ The note saying so appears only for a type the list does not know.
 The name field is relative to the zone, and `@` or empty means the apex. This is the one place
 the interface and the API differ: [the API takes absolute names](/docs/api/#names-are-absolute)
 and does not qualify them.
+
+**A change made in between is not written over.** If somebody changes the zone after the page
+read it, adding, editing, taking over or deleting a record is refused rather than made. The
+dialog stays open with what you typed, and **Reload** reads the zone again, so you can look and
+send it once more. The zone's settings work the same way, except that reloading them shows the
+zone as it now is and drops the edits made there.
 
 ### Checking
 
