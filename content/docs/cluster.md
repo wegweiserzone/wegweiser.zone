@@ -116,7 +116,12 @@ mints no administrator token of its own: the cluster's tokens arrive with the da
 
 A server whose database already holds anything is refused, and told what it holds. Joining
 replaces a database rather than merging two, and the cluster's is the one that wins. Once a
-server is a member the flag is ignored, so a unit file can keep it.
+server is a member the flag is ignored.
+
+A server installed from the package, or run in a container, is told to join through its
+environment instead: `WEG_JOIN` for the address, `WEG_ROLE` for the role, set in a drop-in
+or with `-e`. [Running Wegweiser](/docs/deployment/#joining-a-cluster-or-resetting-the-certificate)
+shows both, and why a `weg serve --join` typed beside the service joins the wrong database.
 
 `--role nonvoter` joins without a vote. A new voter is added without one first and given
 its vote once the log has reached it, so a server the others cannot reach never counts

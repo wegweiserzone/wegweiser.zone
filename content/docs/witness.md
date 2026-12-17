@@ -54,17 +54,17 @@ $ sudo apt install wegwitness      # or: sudo dnf install wegwitness, sudo zyppe
 The package does what the server's does. It installs the binary and a sandboxed systemd
 unit, writes `/etc/wegwitness/config.yaml` from the example once, mode 0600, and starts
 nothing. The unit reads the file as a systemd credential, so it stays readable by root alone.
-`--join` belongs in a drop-in, which an upgrade leaves alone:
+The member to join by is `WEGWITNESS_JOIN` in a drop-in, which an upgrade leaves alone:
 
 ```console
 $ sudo systemctl edit wegwitness
 [Service]
-ExecStart=
-ExecStart=/usr/bin/wegwitness serve --config ${CREDENTIALS_DIRECTORY}/config.yaml --join 192.0.2.1:8054
+Environment=WEGWITNESS_JOIN=192.0.2.1:8054
 $ sudo systemctl enable --now wegwitness
 ```
 
-The empty `ExecStart=` clears the unit's own command rather than adding a second one.
+The line can stay: a witness that is a member already ignores it. A `--join` on the command
+line wins over the variable.
 
 Every [release](https://github.com/wegweiserzone/wegwitness/releases) also carries a static
 binary for linux/amd64 and linux/arm64, with the example configuration and the unit beside

@@ -316,6 +316,54 @@ says what a server in that image would start with and where each value came
 from, which is the fastest way to find out why it is listening somewhere
 unexpected.
 
+## Joining a cluster, or resetting the certificate
+
+Two things happen before the API serves, so no request can ask for them:
+joining a cluster, and replacing certificate state the server cannot start
+with. They are part of `weg serve`, and belong in the start of the service
+itself. A `weg serve` typed beside it has the shell's environment. Under the
+package's unit the configuration is readable by root alone, so without it the
+database is `wegweiser.db` in the directory you are in, and a join or a reset
+acts on a database nothing serves. With `sudo` it finds the right one and runs a
+second server on it.
+
+Each has a flag and a variable, and a flag that is given wins:
+
+| Flag | Variable |
+| --- | --- |
+| `--join 192.0.2.1:8054` | `WEG_JOIN=192.0.2.1:8054` |
+| `--role nonvoter` | `WEG_ROLE=nonvoter` |
+| `--reset-certificate` | `WEG_RESET_CERTIFICATE=1` |
+
+Under systemd the variable goes in a drop-in. An upgrade leaves the drop-in
+alone, and the unit's own `ExecStart` stays the package's:
+
+```console
+$ sudo systemctl edit wegweiser
+[Service]
+Environment=WEG_JOIN=192.0.2.1:8054
+$ sudo systemctl restart wegweiser
+```
+
+The line can stay. A server that is a member ignores a join, and a reset
+replaces only state the server cannot start with, so after one start neither
+does anything. A reset started on a database with no certificate in it is
+refused, and the error names that database.
+
+A container is given the variable with `-e` when it is created. To reset the
+certificate of one that exists, stop it and start the image once on the same
+volume:
+
+```sh
+podman stop wegweiser
+podman run --rm --cap-add=NET_BIND_SERVICE -e WEG_RESET_CERTIFICATE=1 \
+  -v wegweiser:/var/lib/wegweiser wegweiser:latest
+# Ctrl-C once it says it is answering
+podman start wegweiser
+```
+
+A server run in a terminal takes the flag.
+
 ## Neither
 
 `weg serve` in a terminal works with no configuration at all: it puts the

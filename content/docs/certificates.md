@@ -235,6 +235,20 @@ The server answers under its self-signed certificate again, the same one as befo
 fingerprint pinned on it still holds. The certificate it replaces is gone, and a client that
 trusted it through a CA no longer will. A request waiting for its chain keeps waiting.
 
+### When it will not start on what it stored
+
+A server whose stored certificate state cannot be read stops at its start rather than make
+a new key, because a client that pinned the old one would find a key it never saw. The
+error says what to do: start it once with `WEG_RESET_CERTIFICATE=1` in its environment, or
+with `weg serve --reset-certificate` in a terminal. That puts a new self-signed certificate
+in place of the stored state, and a waiting request and the ACME account go with it. Every
+client that pinned the old key has to trust the new one, as after a first start.
+`weg certificate reset` needs a running server, so it is no help here.
+
+State the server can start with is left alone, so the variable does nothing once it has
+worked. [Running Wegweiser](/docs/deployment/#joining-a-cluster-or-resetting-the-certificate)
+shows the drop-in and the container's `-e`.
+
 ## In a cluster
 
 Each member answers under its own name, so each has a certificate of its own. The key, the

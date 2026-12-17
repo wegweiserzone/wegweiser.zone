@@ -108,7 +108,13 @@ log.level            info            default
 The `FROM` column is the reason this command exists. With four sources, "why is it listening
 there" is a question that takes ten minutes to answer by reading files and one command to
 answer here. It works without a running server, because it resolves the same configuration
-that `weg serve` would.
+that `weg serve` would, started from the same place.
+
+From a shell that is the shell's user and environment, and the output ends by saying so.
+The packaged service's file is readable by root alone, and the service has an environment of
+its own, so `weg config show` run as anyone else shows defaults where the service has
+settings. `sudo weg config show` reads the same file, and
+`systemctl show wegweiser -p Environment` lists what a drop-in adds.
 
 ## The settings that are not here
 
